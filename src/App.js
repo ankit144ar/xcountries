@@ -11,29 +11,28 @@ export default function App() {
       .then((res) => res.json())
       .then((data) => {
         setCountries(data);
-        setSearchData(data);
+        setSearchData(data); // show all on load
       })
       .catch((err) => console.error("Error fetching data: ", err));
   }, []);
 
-  useEffect(() => {
+useEffect(() => {
+  if (searchText !== "") {
     const timer = setTimeout(() => {
       searchCountries();
-    }, 300); 
+    }, 300);
 
     return () => clearTimeout(timer);
-  }, [searchText]);
+  } else {
+    setSearchData(countries); 
+  }
+}, [searchText, countries.length]); 
 
   function handleSearch(e) {
     setSearchText(e.target.value);
   }
 
   function searchCountries() {
-    if (searchText === "") {
-      setSearchData(countries);
-      return;
-    }
-
     const filteredData = countries.filter((country) =>
       country.common.toLowerCase().includes(searchText.toLowerCase())
     );
@@ -92,14 +91,14 @@ export default function App() {
             style={searchBox}
             type="text"
             value={searchText}
-            onChange={(e) => handleSearch(e)}
+            onChange={handleSearch}
             placeholder="Search for countries..."
           />
         </form>
       </div>
       <div style={containerStyle}>
-        {searchData.map((country) => (
-          <div key={country.cca3} style={cardStyle} className="countryCard">
+        {searchData.map((country, i) => (
+          <div key={i} style={cardStyle} className="countryCard">
             <img
               src={country.png}
               alt={`Flag of ${country?.common}`}
